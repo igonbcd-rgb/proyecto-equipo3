@@ -1,0 +1,5 @@
+Reporte de Seguridad - Trivy (Hito 4)
+Proyecto: proyecto-equipo3
+Workflow CI: .github/workflows/ci.yml
+Configuracion: aquasecurity/trivy-action@0.28.0 (severity: CRITICAL, exit-code: "1", ignore-unfixed: true)
+Escaneo de secretos: habilitado en CI y verificado en el repositorio (sin claves expuestas).
