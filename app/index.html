@@ -4,29 +4,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diagnóstico de tumores</title>
+<title>Diagnóstico de tumores | Clasificación clínica</title>
 <style>
-body { font-family: system-ui, sans-serif; max-width: 520px; margin: 2rem auto; }
-label { display: block; margin-bottom: 0.6rem; }
-textarea { width: 100%; padding: 4px; }
-input { width: 100%; padding: 4px; }
-button { padding: 6px 14px; }
-#resultado { font-weight: bold; }
+  :root {
+    --bg-page: #f1f6f9;
+    --bg-card: #ffffff;
+    --bg-soft: #f8fbfd;
+    --text-main: #102a43;
+    --text-muted: #486581;
+    --border: #d9e2ec;
+    --primary: #0b6e99;
+    --primary-hover: #085577;
+    --ring: rgba(11, 110, 153, 0.18);
+    --ok-bg: #e6f4ea;
+    --ok-border: #81c995;
+    --ok-text: #137333;
+    --warn-bg: #fce8e6;
+    --warn-border: #f28b82;
+    --warn-text: #c5221f;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #e8f1f6 0%, var(--bg-page) 55%, #eaf3f2 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    margin: 0;
+    padding: 2rem 1rem;
+    line-height: 1.5;
+  }
+
+  .contenedor {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .tarjeta {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(16, 42, 67, 0.08);
+    overflow: hidden;
+  }
+
+  .encabezado {
+    background: linear-gradient(135deg, #0b6e99 0%, #1486b8 100%);
+    color: #ffffff;
+    padding: 1.75rem 2rem;
+  }
+
+  .insignia {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .encabezado p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.95rem;
+  }
+
+  .cuerpo {
+    padding: 1.75rem 2rem 2rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 1.15rem;
+  }
+
+  .etiqueta-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .contador {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  textarea,
+  input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text-main);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    resize: vertical;
+    min-height: 125px;
+  }
+
+  textarea:focus,
+  input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  .ayuda {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--primary);
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(11, 110, 153, 0.22);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  button:hover {
+    background: var(--primary-hover);
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  #resultado {
+    font-weight: bold;
+    margin-top: 1.35rem;
+    margin-bottom: 0;
+    padding: 0.95rem 1.1rem;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 0.98rem;
+    display: none;
+  }
+
+  #resultado:not(:empty) {
+    display: block;
+    background: var(--bg-soft);
+    border-color: var(--border);
+    color: var(--text-main);
+  }
+
+  #resultado.estado-ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  #resultado.estado-alerta {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+  }
+
+  .pie-aviso {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  @media (max-width: 540px) {
+    .encabezado,
+    .cuerpo {
+      padding: 1.35rem 1.25rem;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+    }
+
+    button {
+      width: 100%;
+    }
+  }
 </style>
 </head>
 <body>
-<h1>Diagnóstico de tumores</h1>
-<p>Escribe las 30 medidas del tumor separadas por comas y el modelo dirá si es benigno o maligno.</p>
-<form id="formulario">
-  <label>Medidas (30 valores)
-    <textarea name="medidas" rows="6" required>17.99,10.38,122.8,1001.0,0.1184,0.2776,0.3001,0.1471,0.2419,0.07871,1.095,0.9053,8.589,153.4,0.006399,0.04904,0.05373,0.01587,0.03003,0.006193,25.38,17.33,184.6,2019.0,0.1622,0.6656,0.7119,0.2654,0.4601,0.1189</textarea></label>
-  <!-- Hito 4: si la API exige llave, se escribe aquí (no se guarda en el código) -->
-  <label>Llave de acceso (opcional)
-    <input id="llave" type="password" autocomplete="off"></label>
-  <button>Clasificar</button>
-</form>
-<p id="resultado"></p>
+<main class="contenedor">
+  <section class="tarjeta">
+    <header class="encabezado">
+      <span class="insignia">Apoyo de clasificación</span>
+      <h1>Diagnóstico de tumores</h1>
+      <p>Escribe las 30 medidas del tumor separadas por comas y el modelo dirá si es benigno o maligno.</p>
+    </header>
+
+    <div class="cuerpo">
+      <form id="formulario">
+        <label>
+          <span class="etiqueta-fila">
+            <span>Medidas (30 valores)</span>
+            <span class="contador" id="contador-medidas">30 / 30 valores</span>
+          </span>
+          <textarea name="medidas" rows="6" required>17.99,10.38,122.8,1001.0,0.1184,0.2776,0.3001,0.1471,0.2419,0.07871,1.095,0.9053,8.589,153.4,0.006399,0.04904,0.05373,0.01587,0.03003,0.006193,25.38,17.33,184.6,2019.0,0.1622,0.6656,0.7119,0.2654,0.4601,0.1189</textarea>
+          <span class="ayuda">Valores numéricos separados por coma en el orden esperado por el modelo.</span>
+        </label>
+
+        <!-- Hito 4: si la API exige llave, se escribe aquí (no se guarda en el código) -->
+        <label>
+          <span>Llave de acceso (opcional)</span>
+          <input id="llave" type="password" autocomplete="off" placeholder="Ingresa tu API key si está habilitada">
+        </label>
+
+        <div class="acciones">
+          <button type="submit">Clasificar</button>
+        </div>
+      </form>
+
+      <p id="resultado" role="status" aria-live="polite"></p>
+
+      <footer class="pie-aviso">
+        Herramienta de apoyo basada en modelo predictivo; no sustituye una evaluación médica profesional.
+      </footer>
+    </div>
+  </section>
+</main>
+
 <script>
+const textareaMedidas = document.querySelector('#formulario textarea[name="medidas"]');
+const contadorMedidas = document.getElementById("contador-medidas");
+
+function actualizarContador() {
+  const partes = textareaMedidas.value
+    .split(",")
+    .map((v) => v.trim())
+    .filter((v) => v.length > 0);
+  contadorMedidas.textContent = `${partes.length} / 30 valores`;
+}
+
+textareaMedidas.addEventListener("input", actualizarContador);
+actualizarContador();
+
 // Al enviar: convierte el texto en una lista de números y llama a la API
 document.getElementById("formulario").addEventListener("submit", async (evento) => {
   evento.preventDefault(); // no recargar la página
@@ -35,15 +298,35 @@ document.getElementById("formulario").addEventListener("submit", async (evento) 
   const cabeceras = { "Content-Type": "application/json" };
   const llave = document.getElementById("llave").value;
   if (llave) cabeceras["x-api-key"] = llave; // solo si el usuario la escribió
-  const resp = await fetch("/predict", {
-    method: "POST",
-    headers: cabeceras,
-    body: JSON.stringify({ medidas }),
-  });
-  const json = await resp.json();
-  document.getElementById("resultado").textContent = resp.ok
-    ? `${json.clase} (confianza ${json.confianza})`
-    : "Datos inválidos: revisa que sean 30 números separados por comas";
+
+  const boton = evento.target.querySelector("button");
+  const resultadoEl = document.getElementById("resultado");
+  boton.disabled = true;
+  resultadoEl.className = "";
+  resultadoEl.textContent = "Analizando medidas...";
+
+  try {
+    const resp = await fetch("/predict", {
+      method: "POST",
+      headers: cabeceras,
+      body: JSON.stringify({ medidas }),
+    });
+    const json = await resp.json();
+
+    if (resp.ok) {
+      const claseTexto = String(json.clase || "").toLowerCase();
+      resultadoEl.className = claseTexto.includes("malign") ? "estado-alerta" : "estado-ok";
+      resultadoEl.textContent = `${json.clase} (confianza ${json.confianza})`;
+    } else {
+      resultadoEl.className = "estado-alerta";
+      resultadoEl.textContent = "Datos inválidos: revisa que sean 30 números separados por comas";
+    }
+  } catch (err) {
+    resultadoEl.className = "estado-alerta";
+    resultadoEl.textContent = "No se pudo consultar el servicio de clasificación.";
+  } finally {
+    boton.disabled = false;
+  }
 });
 </script>
 </body>
