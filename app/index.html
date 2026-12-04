@@ -24,7 +24,7 @@
     --warn-text: #c5221f;
   }
 
-  * {
+  *, *::before, *::after {
     box-sizing: border-box;
   }
 
@@ -210,6 +210,22 @@
     color: var(--warn-text);
   }
 
+  #comentario-confianza {
+    margin-top: 0.6rem;
+    margin-bottom: 0;
+    padding: 0.75rem 0.95rem;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    display: none;
+  }
+
+  #comentario-confianza:not(:empty) {
+    display: block;
+  }
+
   .pie-aviso {
     margin-top: 1.5rem;
     padding-top: 1rem;
@@ -267,6 +283,7 @@
       </form>
 
       <p id="resultado" role="status" aria-live="polite"></p>
+      <p id="comentario-confianza"></p>
 
       <footer class="pie-aviso">
         Herramienta de apoyo basada en modelo predictivo; no sustituye una evaluación médica profesional.
@@ -279,12 +296,27 @@
 const textareaMedidas = document.querySelector('#formulario textarea[name="medidas"]');
 const contadorMedidas = document.getElementById("contador-medidas");
 
+const TRADUCCIONES_CLASE = {
+  malignant: "Maligno",
+  benign: "Benigno",
+  maligno: "Maligno",
+  benigno: "Benigno",
+};
+
+const EXPLICACION_CONFIANZA =
+  "Comentario sobre confianza: el modelo calcula un nivel de confianza (de 0 a 1) que indica qué tan segura es la predicción; aquí se omite en el resultado principal para mostrar solo la clasificación en español.";
+
 function actualizarContador() {
   const partes = textareaMedidas.value
     .split(",")
     .map((v) => v.trim())
     .filter((v) => v.length > 0);
   contadorMedidas.textContent = `${partes.length} / 30 valores`;
+}
+
+function traducirClase(valor) {
+  const limpio = String(valor || "").trim();
+  return TRADUCCIONES_CLASE[limpio.toLowerCase()] ?? limpio;
 }
 
 textareaMedidas.addEventListener("input", actualizarContador);
@@ -301,9 +333,11 @@ document.getElementById("formulario").addEventListener("submit", async (evento) 
 
   const boton = evento.target.querySelector("button");
   const resultadoEl = document.getElementById("resultado");
+  const comentarioEl = document.getElementById("comentario-confianza");
   boton.disabled = true;
   resultadoEl.className = "";
   resultadoEl.textContent = "Analizando medidas...";
+  comentarioEl.textContent = "";
 
   try {
     const resp = await fetch("/predict", {
@@ -314,9 +348,11 @@ document.getElementById("formulario").addEventListener("submit", async (evento) 
     const json = await resp.json();
 
     if (resp.ok) {
-      const claseTexto = String(json.clase || "").toLowerCase();
-      resultadoEl.className = claseTexto.includes("malign") ? "estado-alerta" : "estado-ok";
-      resultadoEl.textContent = `${json.clase} (confianza ${json.confianza})`;
+      const claseEs = traducirClase(json.clase);
+      const esMaligno = claseEs.toLowerCase().includes("malign");
+      resultadoEl.className = esMaligno ? "estado-alerta" : "estado-ok";
+      resultadoEl.textContent = claseEs;
+      comentarioEl.textContent = EXPLICACION_CONFIANZA;
     } else {
       resultadoEl.className = "estado-alerta";
       resultadoEl.textContent = "Datos inválidos: revisa que sean 30 números separados por comas";
