@@ -28,7 +28,7 @@ jobs:
 
       # Hito 4: escaneo de secretos en el repositorio
       - name: Escanear secretos con Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "fs"
           scan-ref: "."
@@ -37,7 +37,7 @@ jobs:
 
       # Hito 4: falla si la imagen tiene vulnerabilidades críticas
       - name: Escanear imagen Docker con Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: clasificaia:ci
           severity: CRITICAL
